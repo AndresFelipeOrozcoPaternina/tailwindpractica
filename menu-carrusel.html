@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kora Estudio | Menú y carrusel</title>
+    <!-- Este archivo usa el mismo CSS de Tailwind que la página principal. -->
+    <link href="./src/output.css" rel="stylesheet">
+</head>
+<body class="min-h-screen bg-[#f8f5f0] text-stone-800">
+    <!-- Cabecera: muestra el logo y el botón del menú. -->
+    <header class="border-b border-stone-200 bg-white">
+        <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
+            <a href="./index.html" class="flex items-center gap-3 font-serif text-2xl font-bold">
+                <img src="./src/img/titi.svg" alt="" class="size-10 rounded-lg bg-[#b85835] p-2">
+                Kora Estudio
+            </a>
+            <!-- aria-expanded indica si el menú está abierto; aria-controls identifica el menú. -->
+            <button id="boton-menu" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu" class="flex size-11 flex-col items-center justify-center gap-1.5 rounded-lg border border-stone-300 hover:bg-stone-100">
+                <!-- Las tres líneas forman el icono de hamburguesa. -->
+                <span class="h-0.5 w-6 bg-stone-800"></span>
+                <span class="h-0.5 w-6 bg-stone-800"></span>
+                <span class="h-0.5 w-6 bg-stone-800"></span>
+            </button>
+        </div>
+        <!-- hidden oculta el menú al cargar. JavaScript quita esa clase al pulsar el botón. -->
+        <nav id="menu" aria-label="Menú principal" class="hidden border-t border-stone-100">
+            <div class="mx-auto flex max-w-7xl flex-col gap-1 px-6 py-3">
+                <a href="#inicio" class="rounded-lg px-4 py-3 hover:bg-orange-50">Inicio</a>
+                <a href="./index.html#espacios" class="rounded-lg px-4 py-3 hover:bg-orange-50">Espacios</a>
+                <a href="./index.html#nosotros" class="rounded-lg px-4 py-3 hover:bg-orange-50">Nosotros</a>
+                <a href="./index.html#proyectos" class="rounded-lg px-4 py-3 hover:bg-orange-50">Proyectos</a>
+                <a href="./index.html#testimonios" class="rounded-lg px-4 py-3 hover:bg-orange-50">Testimonios</a>
+                <a href="./index.html#contacto" class="rounded-lg px-4 py-3 hover:bg-orange-50">Contacto</a>
+            </div>
+        </nav>
+    </header>
+
+    <main id="inicio" class="mx-auto max-w-7xl px-6 py-10">
+        <h1 class="font-serif text-4xl font-bold">Espacios que inspiran</h1>
+        <p class="mt-3 text-stone-600">Transformando casas, multiplicando cada espacio.</p>
+
+        <!-- Carrusel: solo una diapositiva es visible a la vez. -->
+        <section aria-label="Proyectos de Kora Estudio" aria-roledescription="carrusel" class="mt-8 overflow-hidden rounded-2xl bg-white shadow-lg">
+            <div class="relative">
+                <!-- Se reutiliza casa.jpg con distintos encuadres. Puedes cambiar cada src por otra foto. -->
+                <div class="diapositiva" role="group" aria-roledescription="diapositiva" aria-label="1 de 3">
+                    <img src="./src/img/casa.jpg" alt="Vista general de una casa" class="h-80 w-full object-cover md:h-[480px]">
+                    <p class="absolute inset-x-0 bottom-0 bg-black/60 p-5 text-xl font-semibold text-white">Casa Roble Abierto</p>
+                </div>
+                <div class="diapositiva hidden" role="group" aria-roledescription="diapositiva" aria-label="2 de 3">
+                    <img src="./src/img/casa.jpg" alt="Detalle del lado izquierdo de la casa" class="h-80 w-full object-cover object-left md:h-[480px]">
+                    <p class="absolute inset-x-0 bottom-0 bg-black/60 p-5 text-xl font-semibold text-white">Residencia Terracota</p>
+                </div>
+                <div class="diapositiva hidden" role="group" aria-roledescription="diapositiva" aria-label="3 de 3">
+                    <img src="./src/img/casa.jpg" alt="Detalle del lado derecho de la casa" class="h-80 w-full object-cover object-right md:h-[480px]">
+                    <p class="absolute inset-x-0 bottom-0 bg-black/60 p-5 text-xl font-semibold text-white">Villa Patio de Luz</p>
+                </div>
+
+                <!-- Estos botones permiten cambiar de imagen manualmente. -->
+                <button id="anterior" type="button" aria-label="Imagen anterior" class="absolute top-1/2 left-4 -translate-y-1/2 rounded-full bg-white/90 px-4 py-2 text-2xl shadow hover:bg-white">❮</button>
+                <button id="siguiente" type="button" aria-label="Imagen siguiente" class="absolute top-1/2 right-4 -translate-y-1/2 rounded-full bg-white/90 px-4 py-2 text-2xl shadow hover:bg-white">❯</button>
+            </div>
+            <div class="flex items-center justify-between gap-4 p-5">
+                <!-- El contador indica cuál de las tres imágenes está visible. -->
+                <p id="contador" class="text-sm text-stone-600">Imagen 1 de 3</p>
+                <button id="pausar" type="button" aria-pressed="false" class="rounded-lg bg-[#b85835] px-4 py-2 text-sm font-semibold text-white hover:bg-[#984429]">Pausar carrusel</button>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // MENÚ: buscamos los elementos por el id que tienen en el HTML.
+        const botonMenu = document.getElementById('boton-menu');
+        const menu = document.getElementById('menu');
+
+        // Esta función abre o cierra el menú y actualiza el texto para lectores de pantalla.
+        function cambiarMenu(abierto) {
+            menu.classList.toggle('hidden', !abierto);
+            botonMenu.setAttribute('aria-expanded', String(abierto));
+            botonMenu.setAttribute('aria-label', abierto ? 'Cerrar menú' : 'Abrir menú');
+        }
+
+        // Si estaba cerrado, lo abrimos. Si estaba abierto, lo cerramos.
+        botonMenu.addEventListener('click', function () {
+            cambiarMenu(botonMenu.getAttribute('aria-expanded') === 'false');
+        });
+
+        // Al elegir un enlace, el menú vuelve a cerrarse.
+        menu.addEventListener('click', function (evento) {
+            if (evento.target.closest('a')) cambiarMenu(false);
+        });
+
+        // La tecla Escape también cierra el menú y devuelve el foco al botón.
+        document.addEventListener('keydown', function (evento) {
+            if (evento.key === 'Escape' && botonMenu.getAttribute('aria-expanded') === 'true') {
+                cambiarMenu(false);
+                botonMenu.focus();
+            }
+        });
+
+        // CARRUSEL: guardamos las diapositivas, el contador y el botón de pausa.
+        const diapositivas = document.querySelectorAll('.diapositiva');
+        const contador = document.getElementById('contador');
+        const botonPausa = document.getElementById('pausar');
+        let imagenActual = 0; // La primera imagen tiene la posición 0.
+        let temporizador;
+        // Si el usuario prefiere menos movimiento, empieza pausado.
+        let pausado = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        function mostrarImagen(posicion) {
+            // El resto (%) permite volver al inicio después de la última imagen.
+            imagenActual = (posicion + diapositivas.length) % diapositivas.length;
+            diapositivas.forEach(function (diapositiva, indice) {
+                // Ocultamos todas las imágenes excepto la que corresponde a imagenActual.
+                diapositiva.classList.toggle('hidden', indice !== imagenActual);
+            });
+            contador.textContent = 'Imagen ' + (imagenActual + 1) + ' de ' + diapositivas.length;
+        }
+
+        function actualizarTemporizador() {
+            // Borramos el temporizador anterior para evitar que se acumulen varios.
+            clearInterval(temporizador);
+            if (!pausado) {
+                // 4000 milisegundos equivalen a 4 segundos.
+                temporizador = setInterval(function () {
+                    mostrarImagen(imagenActual + 1);
+                }, 4000);
+            }
+            botonPausa.textContent = pausado ? 'Reanudar carrusel' : 'Pausar carrusel';
+            botonPausa.setAttribute('aria-pressed', String(pausado));
+        }
+
+        // Las flechas cambian la imagen y reinician los 4 segundos de espera.
+        document.getElementById('anterior').addEventListener('click', function () {
+            mostrarImagen(imagenActual - 1);
+            actualizarTemporizador();
+        });
+        document.getElementById('siguiente').addEventListener('click', function () {
+            mostrarImagen(imagenActual + 1);
+            actualizarTemporizador();
+        });
+
+        // El botón alterna entre avance automático y pausa.
+        botonPausa.addEventListener('click', function () {
+            pausado = !pausado;
+            actualizarTemporizador();
+        });
+
+        // Ponemos en marcha el carrusel al cargar la página.
+        actualizarTemporizador();
+    </script>
+</body>
+</html>
